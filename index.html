@@ -51,9 +51,9 @@ function map(){let d=`<rect x="370" y="10" width="220" height="136" fill="#39ff1
  A.forEach((a,j)=>{const x=a[2]>=70?370+(a[2]-70)*9:40+(a[2]-30)*8,y=300-a[3]*2.6,r=7+a[1]/9,g=group(a),c=g=='Fix value'?W:g=='Expand'?G:'#fff';
  d+=`<g class="pop" style="animation-delay:${j*.25}s">${g=='Expand'?`<circle class="ring" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="3"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity=".85"/><text x="${x}" y="${y-r-5}" text-anchor="middle">${a[0].split(' ')[0]}</text></g>`});
  return svg(330,d,'Accounts plotted by value realised and growth potential')}
-function meters(){let d='';A.filter(a=>group(a)=='Fix value').forEach((a,j)=>{const y=30+j*55;
- d+=`<text x="0" y="${y}">${a[0]} · $${a[1]}K · ${a[4]}</text><rect x="0" y="${y+8}" width="560" height="14" rx="7" fill="#1b2a1b"/><rect class="fill" style="animation-delay:${j*.4}s" x="0" y="${y+8}" width="${a[2]*5.6}" height="14" rx="7" fill="${W}"/><text x="568" y="${y+20}">${a[2]}</text>`});
- return svg(185,d+`<path d="M392 8V175" stroke="${G}" stroke-width="3" stroke-dasharray="6"/><text x="398" y="14" fill="${G}">Target 70</text>`,'Value scores of accounts below the target of 70')}
+function meters(){let d='';A.filter(a=>group(a)=='Fix value').sort((p,q)=>q[2]-p[2]).forEach((a,j)=>{const y=30+j*55;
+ d+=`<text x="0" y="${y}">${a[0]} · $${a[1]}K · ${a[4]}</text><rect x="0" y="${y+8}" width="560" height="14" rx="7" fill="#1b2a1b"/><rect class="fill" x="0" y="${y+8}" width="${a[2]*5.6}" height="14" rx="7" fill="${W}"/><text x="568" y="${y+20}">${a[2]}</text>`});
+ return svg(185,d+`<path d="M392 8V175" stroke="${G}" stroke-width="3" stroke-dasharray="6"/><text x="386" y="12" text-anchor="end" fill="${G}">Target 70 (illustrative)</text>`,'Value scores of accounts below the target of 70')}
 function flow(labels,h){const p=`M60 ${h/2}H540`;let d=`<path d="${p}" stroke="#1f3a1f" stroke-width="10"/>`;
  if(!still())for(let n=0;n<7;n++)d+=`<circle class="dot" r="6" fill="${G}"><animateMotion dur="4s" begin="${-n*.57}s" repeatCount="indefinite" path="${p}"/></circle>`;
  labels.forEach((t,j)=>{const x=60+j*160;d+=`<g class="pop" style="animation-delay:${j*.3}s"><circle cx="${x}" cy="${h/2}" r="27" fill="#000" stroke="${G}" stroke-width="3"/><text x="${x}" y="${h/2+5}" text-anchor="middle">${j+1}</text><text x="${x}" y="${h/2+50}" text-anchor="middle">${t}</text></g>`});
@@ -67,10 +67,10 @@ const S=[
  t:['the green dots. Growth may already be inside the customer base.','how the sample revenue splits between growing, fixing and advocating.']},
 {n:'Who to grow',h:'Find the pulse in the portfolio',b:()=>`<div class="grid one">${card('Value and potential',map())}${card('Next offer for each pulsing account',table(['Account','ARR','Value','Offer'],rows('Expand')))}</div>`,
  t:['the pulsing bubbles. They have proven value and room to grow.','one offer per account.']},
-{n:'Value first',h:'Who is not there yet?',b:()=>`<div class="grid one">${card('Below the line: no upsell yet',meters())}${card('The way back',flow(['Diagnose','Fix','Prove','Expand'],110))}</div>`,
- t:['the gap between each amber bar and the target line.','the route from a stalled account to an expansion conversation.']},
-{n:'Win new business',h:'Turn interest into a signed deal',b:()=>`<div class="grid one">${card('Qualify hard, prove early',funnel())}${card('The pilot that builds belief',flow(['Their tickets','Agree accuracy','Show savings','Sign'],110))}</div>`,
- t:['the funnel narrowing. Effort goes only where a deal is likely.','proof on the prospect’s own data before asking for a signature.']},
+{n:'Value first',h:'Who is not there yet?',b:()=>`<div class="grid one">${card('Value score: resolution, answer accuracy, agent adoption',meters())}${card('The way back',flow(['Sync KB + Jira','AutoQA audit','Score 70+','Expand'],110)+'<small>Also coach agents where adoption is the blocker.</small>')}</div>`,
+ t:['the gap between each amber bar and the target line.','connect the knowledge, audit the answers, and reopen expansion only above 70.']},
+{n:'Win new business',h:'Turn interest into a signed deal',b:()=>`<div class="grid one">${card('Qualify hard, prove early',funnel())}${card('24-hour proof of value, on the helpdesk they already use',flow(['Customer proof','Connect helpdesk','Live in ~24h','Measure, sign'],110)+'<small>Start with a healthy account that agrees to be a reference. IrisAgent publishes a go-live of about 24 hours; confirm the scope for each prospect.</small>')}</div>`,
+ t:['the funnel narrowing. Effort goes only where a deal is likely.','healthy customers become proof, then the prospect sees it on their own helpdesk.']},
 {n:'Decisions',h:'Three moves for leadership',b:()=>`<div class="grid">${card('Expand',`<div class="big" data-n="${rows('Expand').length}">0</div>accounts get a named owner and offer`)}${card('Recover',`<div class="big" data-n="${rows('Fix value').length}">0</div>accounts get a value recovery plan`)}${card('Advocate',`<div class="big" data-n="${rows('Advocate').length}">0</div>account becomes a reference`)}</div><div class="grid one">${card('Test it on real data','<h2>Which of your customers would light up green?</h2>')}</div>`,
  t:['where sales effort goes.','where success effort goes.','where proof for new buyers comes from.','the question worth answering with real data.']}];
 function count(){document.querySelectorAll('[data-n]').forEach(e=>{let v=0;const n=+e.dataset.n,t=setInterval(()=>{e.textContent=Math.min(++v,n);if(v>=n)clearInterval(t)},250)})}
