@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer Growth 360: a concept for IrisAgent</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Theme colours */
+:root{--brand:#39ff14;--brand2:#b6ff9e;--ink:#fff;--bg:#000;--card:#0b0f0b;--mute:#b4c2b4;--line:#1f3a1f;--good:#39ff14;--warn:#ffc247;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#0d2a0a,#000 55%) fixed #000;color:var(--ink);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;padding-bottom:150px}
+header,main{max-width:980px;margin:auto;padding:16px}
+h1{font-size:1.7rem;margin:0;color:var(--brand);text-shadow:0 0 18px #39ff1480}
+small{color:var(--mute)}h2{font-size:1.6rem;margin:6px 0 14px;color:var(--brand)}h3{margin:0 0 6px;font-size:1rem}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+button{font:600 .85rem 'Plus Jakarta Sans',system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:#fff;border-radius:99px;padding:8px 13px;cursor:pointer}
+button[aria-selected=true]{background:var(--brand);color:#000;box-shadow:0 0 20px #39ff14}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:12px}.one{grid-template-columns:1fr}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;transition:opacity .5s,transform .5s,box-shadow .5s}
+.big{font-size:2.4rem;font-weight:800;color:var(--brand)}
+.touring .c{opacity:.25}.touring .c.spot{opacity:1;transform:scale(1.02);border-color:var(--brand);box-shadow:0 0 34px #39ff1466}
+svg{display:block;width:100%;height:auto;font:600 13px 'Plus Jakarta Sans',system-ui,sans-serif;fill:#fff}
+.pop{animation:pop .7s backwards;transform-box:fill-box;transform-origin:center}@keyframes pop{from{opacity:0;transform:scale(0)}}
+.ring{animation:ring 1.8s infinite;transform-box:fill-box;transform-origin:center}@keyframes ring{from{opacity:.9}to{opacity:0;transform:scale(1.9)}}
+.draw{animation:draw 1.6s backwards}@keyframes draw{from{stroke-dasharray:0 100}}
+.fill{animation:fill 1.8s backwards;transform-box:fill-box;transform-origin:left}@keyframes fill{from{transform:scaleX(0)}}
+#dock{position:fixed;left:0;right:0;bottom:0;background:#050805;border-top:2px solid var(--brand);padding:12px 16px}
+#dock>div{max-width:948px;margin:auto}#say{min-height:3em;margin:0 0 8px}#say b{color:var(--brand)}
+#bar{height:4px;background:var(--line);margin-bottom:8px}#bar i{display:block;height:100%;width:0;background:var(--brand)}
+#dock button{margin-right:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ring,.dot{display:none}}
+</style></head><body>
+<header><h1>Customer Growth 360</h1><small>A concept for IrisAgent. Independent illustration with fictional accounts and simulated figures, not an IrisAgent product.</small><nav id="tabs" role="tablist"></nav></header>
+<main id="view"></main>
+<div id="dock"><div><div id="bar"><i></i></div><p id="say" aria-live="polite"></p><button id="prev">Back</button><button id="play">Pause</button><button id="next">Skip</button></div></div>
+<script>
+// name, ARR $K, value realised, growth potential, next offer or blocker
+const A=[['Atlas Cloud',96,88,86,'Voice AI'],['Beacon Pay',72,81,74,'Customer Health'],['Cedar Retail',48,76,68,'AutoQA'],['Delta Learn',36,84,38,'Ask for a reference'],['Ember Games',60,52,82,'Low answer accuracy'],['Fjord Health',54,43,57,'Weak agent adoption'],['Grove Travel',24,61,31,'Stale knowledge base'],['Harbor SaaS',30,90,64,'Agent Assist']];
+const group=a=>a[2]<70?'Fix value':a[3]>=60?'Expand':'Advocate';
+const sum=g=>A.filter(a=>group(a)==g).reduce((s,a)=>s+a[1],0),total=A.reduce((s,a)=>s+a[1],0);
+const card=(t,h)=>`<div class="c"><h3>${t}</h3>${h}</div>`;
+const table=(h,r)=>`<div class="wrap"><table><tr>${h.map(x=>`<th>${x}`).join('')}${r.map(x=>'<tr>'+x.map(y=>`<td>${y}`).join('')).join('')}</table></div>`;
+const G='#39ff14',W='#ffc247';
+const svg=(h,body,label)=>`<svg viewBox="0 0 600 ${h}" role="img" aria-label="${label}">${body}</svg>`;
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function field(){let d='';for(let n=0;n<120;n++){const x=15+(n%20)*30,y=15+(n/20|0)*30,hot=(n*7)%11<3,risk=(n*5)%13<2;
+ d+=`<circle class="pop" style="animation-delay:${n*14}ms" cx="${x}" cy="${y}" r="${hot?8:4}" fill="${hot?G:risk?W:'#2c402c'}"/>`}
+ return svg(180,d,'A field of customers: some ready to grow in green, some at risk in amber')}
+function donut(){let off=0,d='';[['Expand',G],['Fix value',W],['Advocate','#fff']].forEach(([g,c],j)=>{const p=sum(g)/total*100;
+ d+=`<circle class="draw" style="animation-delay:${j*.5}s" cx="130" cy="110" r="80" pathLength="100" fill="none" stroke="${c}" stroke-width="30" stroke-dasharray="${p} 100" stroke-dashoffset="${-off}" transform="rotate(-90 130 110)"/><rect x="290" y="${55+j*42}" width="16" height="16" fill="${c}"/><text x="316" y="${68+j*42}">${g}: $${sum(g)}K</text>`;off+=p});
+ return svg(220,d+`<text x="130" y="116" text-anchor="middle" font-size="24">$${total}K</text>`,'Recurring revenue split into expand, fix value and advocate')}
+function map(){let d=`<rect x="370" y="10" width="220" height="136" fill="#39ff1418"/><path d="M40 10V300H590" stroke="#3a5a3a" fill="none"/><path d="M370 10V300" stroke="#3a5a3a" stroke-dasharray="5"/><text x="380" y="30" fill="${G}">EXPAND NOW</text><text x="50" y="30" fill="${W}">VALUE FIRST</text><text x="380" y="290">ADVOCATE</text><text x="200" y="322">Value realised →</text><text transform="translate(18 220) rotate(-90)">Potential →</text>`;
+ A.forEach((a,j)=>{const x=a[2]>=70?370+(a[2]-70)*9:40+(a[2]-30)*8,y=300-a[3]*2.6,r=7+a[1]/9,g=group(a),c=g=='Fix value'?W:g=='Expand'?G:'#fff';
+ d+=`<g class="pop" style="animation-delay:${j*.25}s">${g=='Expand'?`<circle class="ring" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="3"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity=".85"/><text x="${x}" y="${y-r-5}" text-anchor="middle">${a[0].split(' ')[0]}</text></g>`});
+ return svg(330,d,'Accounts plotted by value realised and growth potential')}
+function meters(){let d='';A.filter(a=>group(a)=='Fix value').forEach((a,j)=>{const y=30+j*55;
+ d+=`<text x="0" y="${y}">${a[0]} · $${a[1]}K · ${a[4]}</text><rect x="0" y="${y+8}" width="560" height="14" rx="7" fill="#1b2a1b"/><rect class="fill" style="animation-delay:${j*.4}s" x="0" y="${y+8}" width="${a[2]*5.6}" height="14" rx="7" fill="${W}"/><text x="568" y="${y+20}">${a[2]}</text>`});
+ return svg(185,d+`<path d="M392 8V175" stroke="${G}" stroke-width="3" stroke-dasharray="6"/><text x="398" y="14" fill="${G}">Target 70</text>`,'Value scores of accounts below the target of 70')}
+function flow(labels,h){const p=`M60 ${h/2}H540`;let d=`<path d="${p}" stroke="#1f3a1f" stroke-width="10"/>`;
+ if(!still())for(let n=0;n<7;n++)d+=`<circle class="dot" r="6" fill="${G}"><animateMotion dur="4s" begin="${-n*.57}s" repeatCount="indefinite" path="${p}"/></circle>`;
+ labels.forEach((t,j)=>{const x=60+j*160;d+=`<g class="pop" style="animation-delay:${j*.3}s"><circle cx="${x}" cy="${h/2}" r="27" fill="#000" stroke="${G}" stroke-width="3"/><text x="${x}" y="${h/2+5}" text-anchor="middle">${j+1}</text><text x="${x}" y="${h/2+50}" text-anchor="middle">${t}</text></g>`});
+ return svg(h+25,d,'Steps: '+labels.join(', '))}
+function funnel(){let d='';[['Right-fit prospects',560],['Pain is measured',430],['Pilot on their tickets',300],['Business case agreed',190]].forEach(([t,w],j)=>{const y=8+j*52;
+ d+=`<g class="pop" style="animation-delay:${j*.4}s"><path d="M${300-w/2} ${y}h${w}l-30 44h-${w-60}z" fill="${G}" opacity="${.25+j*.22}"/><text x="300" y="${y+28}" text-anchor="middle" fill="${j>1?'#000':'#fff'}">${t}</text></g>`});
+ if(!still())for(let n=0;n<5;n++)d+=`<circle class="dot" r="5" fill="#fff"><animateMotion dur="3s" begin="${-n*.6}s" repeatCount="indefinite" path="M${240+n*30} 0L300 215"/></circle>`;
+ return svg(220,d,'Deal funnel narrowing from right-fit prospects to agreed business case')}
+const S=[
+{n:'The question',h:'Which customers are ready to grow?',b:()=>`<div class="grid one">${card('Every dot is a customer (illustration)',field())}${card('Green can grow. Amber may leave.',donut())}</div>`,
+ t:['the green dots. Growth may already be inside the customer base.','how the sample revenue splits between growing, fixing and advocating.']},
+{n:'Who to grow',h:'Find the pulse in the portfolio',b:()=>`<div class="grid one">${card('Value and potential',map())}${card('Next offer for each pulsing account',table(['Account','ARR','Value','Offer'],rows('Expand')))}</div>`,
+ t:['the pulsing bubbles. They have proven value and room to grow.','one offer per account.']},
+{n:'Value first',h:'Who is not there yet?',b:()=>`<div class="grid one">${card('Below the line: no upsell yet',meters())}${card('The way back',flow(['Diagnose','Fix','Prove','Expand'],110))}</div>`,
+ t:['the gap between each amber bar and the target line.','the route from a stalled account to an expansion conversation.']},
+{n:'Win new business',h:'Turn interest into a signed deal',b:()=>`<div class="grid one">${card('Qualify hard, prove early',funnel())}${card('The pilot that builds belief',flow(['Their tickets','Agree accuracy','Show savings','Sign'],110))}</div>`,
+ t:['the funnel narrowing. Effort goes only where a deal is likely.','proof on the prospect’s own data before asking for a signature.']},
+{n:'Decisions',h:'Three moves for leadership',b:()=>`<div class="grid">${card('Expand',`<div class="big" data-n="${rows('Expand').length}">0</div>accounts get a named owner and offer`)}${card('Recover',`<div class="big" data-n="${rows('Fix value').length}">0</div>accounts get a value recovery plan`)}${card('Advocate',`<div class="big" data-n="${rows('Advocate').length}">0</div>account becomes a reference`)}</div><div class="grid one">${card('Test it on real data','<h2>Which of your customers would light up green?</h2>')}</div>`,
+ t:['where sales effort goes.','where success effort goes.','where proof for new buyers comes from.','the question worth answering with real data.']}];
+function count(){document.querySelectorAll('[data-n]').forEach(e=>{let v=0;const n=+e.dataset.n,t=setInterval(()=>{e.textContent=Math.min(++v,n);if(v>=n)clearInterval(t)},250)})}
+const rows=g=>A.filter(a=>group(a)==g).map(a=>[a[0],'$'+a[1]+'K',a[2],a[4]]);
+const $=s=>document.querySelector(s),D=6000;
+let i=0,k=0,on=true,el=0,last=null;
+function show(){
+ const s=S[i],c=document.querySelectorAll('#view .c');
+ $('#view').classList.add('touring');
+ c.forEach((e,j)=>e.classList.toggle('spot',j==k));
+ $('#say').innerHTML=`<b>${s.n}. Watch:</b> ${s.t[k]}`;
+ if(k||i){const r=c[k].getBoundingClientRect();scrollBy({top:r.top-Math.max(12,(innerHeight-150-r.height)/2),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+}
+function scene(n){
+ i=(n+S.length)%S.length;k=0;el=0;
+ $('#tabs').innerHTML=S.map((s,j)=>`<button role="tab" aria-selected="${j==i}" data-i="${j}">${s.n}</button>`).join('');
+ $('#view').innerHTML=`<h2>${S[i].h}</h2>`+S[i].b();count();
+ if(!i)scrollTo(0,0);show()}
+function step(){el=0;if(++k<S[i].t.length)return show();if(i==S.length-1){k--;on=false;$('#play').textContent='Replay';return}scene(i+1)}
+function tick(t){if(on&&last){el+=t-last;if(el>=D)step()}last=t;$('#bar i').style.width=Math.min(100,el/D*100)+'%';requestAnimationFrame(tick)}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)scene(+b.dataset.i)};
+$('#play').onclick=()=>{if($('#play').textContent=='Replay'){scene(0);on=true}else on=!on;$('#play').textContent=on?'Pause':'Play'};
+$('#next').onclick=()=>scene(i+1);$('#prev').onclick=()=>scene(i-1);
+scene(0);requestAnimationFrame(tick);
+</script></body></html>
